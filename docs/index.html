@@ -512,4 +512,4 @@ function toggleTheme(){applyTheme(document.documentElement.getAttribute("data-th
   const tb=document.createElement("button");tb.className="btn ghost small";tb.textContent="Tour";tb.onclick=()=>startTour();const hb=document.createElement("button");hb.className="btn ghost small";hb.textContent="Help";hb.onclick=()=>go("help");$("#out").before(tb,hb);
   document.addEventListener("keydown",e=>{if(!S.user||/INPUT|SELECT|TEXTAREA/.test((e.target.tagName||"")))return;if(e.key==="?")go("help");if(e.key==="t"||e.key==="T")startTour()});
   if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})})();
-</script></body></html>
+</script><script src="assoc.js"></script><script src="analytics.js"></script></body></html>
