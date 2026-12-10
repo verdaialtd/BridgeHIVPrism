@@ -1,0 +1,21 @@
+# runtime data and secrets: never commit
+data/
+*.sqlite
+*.sqlite-journal
+secret.key
+.env
+# real participant data: never commit
+real/
+*ZambiaCohort*
+*Import.csv
+# python and tools
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+node_modules/
+# screenshots taken from real data
+shots_real/
+
+wheelhouse/
+BridgeHIVPrismWorkspace*.json
