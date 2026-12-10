@@ -1,0 +1,10 @@
+# Copy to .env and change. Never commit .env.
+PRISM_SECRET=change-this-to-a-long-random-string
+PRISM_DATA=/var/lib/prism
+PRISM_HOST=0.0.0.0
+PRISM_PORT=8080
+PRISM_SEED_DEMO_USERS=0
+PRISM_AUTOSEED=0
+PRISM_ALLOW_REGISTRATION=1
+PRISM_OFFLINE_DAYS=14
+PRISM_PSEUDO_SALT=change-this-too
