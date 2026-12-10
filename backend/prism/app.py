@@ -56,7 +56,7 @@ def create_app(data_dir=None):
         return pd.DataFrame(recs) if recs else pd.DataFrame(columns=["participant_id"])
     def seed_users():
         if q("SELECT 1 FROM users LIMIT 1"): return
-        for e, n, r in DEMO_USERS: run("INSERT INTO users(email,name,role,pw_hash,created,status) VALUES(?,?,?,?,?,'active')", e, n, r, generate_password_hash(DEMO_PW), db.now())
+        for e, n, r in DEMO_USERS: run("INSERT OR IGNORE INTO users(email,name,role,pw_hash,created,status) VALUES(?,?,?,?,?,'active')", e, n, r, generate_password_hash(DEMO_PW), db.now())
     def seed_demo(n=1500):
         df = synth.generate(n); df = df[[c for c in df.columns if not c.startswith("_")]]
         with db.session(dbp) as c:
