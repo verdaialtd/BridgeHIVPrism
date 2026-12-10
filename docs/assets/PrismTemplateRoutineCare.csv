@@ -1,0 +1,1 @@
+participant_id,age,sex,contraceptive_use,pregnant,hiv_subtype,years_since_dx,years_on_art,art_regimen,art_adherence,viral_load,cd4,cd4_pct,cd8_abs,cd8_pct,wbc,hgb,plt,neut_abs,lymph_abs,mono_abs,time_suppressed,vl_censored,visit_count,cd4_nadir,who_stage,tb_history,hypertension,diabetes,ckd,cvd,bmi,sbp,glucose,coinfection_count,smoking,medications_other
