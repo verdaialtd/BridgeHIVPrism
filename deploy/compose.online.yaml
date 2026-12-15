@@ -9,7 +9,8 @@ services:
   caddy:
     image: caddy:2
     ports: ["80:80", "443:443"]
-    env_file: .env
+    environment:
+      - PRISM_DOMAIN=${PRISM_DOMAIN}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddydata:/data
