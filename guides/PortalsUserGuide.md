@@ -26,6 +26,8 @@ Analytics: states, biomarkers, efficiency, correlations, maps, federated learnin
 
 Associations: pick two datasets, check how many participants match by code, then test associations. Analytics and Machine and deep learning: group comparison, regression, principal components, clustering, random forest, penalised regression, nearest neighbours, neural network and autoencoder, each checked against shuffled labels. In server mode a Run on server button uses the full engine.
 
+Insights: Survival (curves of time on treatment until a detectable viral load, with a log-rank test), Explainability (which markers drive the response model, overall and for one person), Calibration (do predicted chances match what happened, and a decision curve), Profile trajectories (groups with similar viral load and CD4 paths; earlier visits are generated in the demonstration), Volcano (every marker compared between responders and non-responders, with false discovery control), Flow of response (baseline viral load to adherence to outcome) and Subgroup forest (odds of response in six subgroup splits). Each chart has Download chart (PNG) and Download data (CSV) buttons.
+
 STRING network: build protein interaction networks. This needs internet once for each network; the result is then saved and opens offline.
 
 Save work to a file on the Data capture page keeps your datasets, visits and settings so you can move to another computer.
@@ -34,9 +36,9 @@ Save work to a file on the Data capture page keeps your datasets, visits and set
 
 This portal is for doctors and patients. It is designed to be short and clear.
 
-Today: the patients for the day and how many need action. Needs action: people with a high viral load, a low CD4 count or low adherence, each with the reason and a suggested step for you to confirm. Patients: search by code. Add visit: record a viral load, CD4 count, adherence and a note. Health systems: links to SmartCare Pro, DISA LAB, DHIS2, eLMIS, CHIP, My Doctor and My MileZero.
+Today: the patients for the day and how many need action. Needs action: people with a high viral load, a low CD4 count or low adherence, each with the reason and a suggested step for you to confirm. Patients: search by code. Add visit: record a viral load, CD4 count, adherence and a note. Tests due: viral load tests that are overdue or due in 30 days. Suppression: from on treatment to tested to suppressed, overall and by facility, counts only. Health systems: links to SmartCare Pro, DISA LAB, DHIS2, eLMIS, CHIP, My Doctor and My MileZero.
 
-Open a patient to see the key numbers, suggested next steps, the Prism match from the Research portal, the visit history and what the patient sees in My MileZero. Open full profile in Research portal takes you to the complete scorecard.
+Open a patient to see the key numbers, suggested next steps, trend lines for viral load, CD4 and adherence, the Prism match from the Research portal, the visit history and what the patient sees in My MileZero. Open full profile in Research portal takes you to the complete scorecard.
 
 The status words are Needs action, Keep watching and Stable. The rules use demonstration limits: viral load 1000 copies/mL or more, CD4 below 200, adherence below 80 percent. Guidelines and the treating clinician decide the real limits.
 
@@ -52,7 +54,7 @@ In this demonstration no system is connected. Each link needs a data sharing agr
 
 ## Privacy and safety
 
-The Research portal shows pseudonymous codes only. In Mile Zero a clinician can see a patient's name and contacts only with an access code approved by an administrator. The clinician requests access, the administrator approves it in Access approvals and gives a code that expires and can be revoked, and every view is logged with a reason. Names are kept apart from research data and never appear in the Research portal. Never upload real participant data to a public website or repository.
+The Research portal shows pseudonymous codes only. In Mile Zero a clinician can see a patient's name and contacts only with an access code approved by an administrator. The clinician requests access, the administrator approves it in Access approvals and gives a code that expires and can be revoked, and every view is logged with a reason. The Access approvals page also shows waiting, active, expired and revoked codes, views opened and attempts refused. Names are kept apart from research data and never appear in the Research portal. Never upload real participant data to a public website or repository.
 
 Everything in Mile Zero is decision support. It does not diagnose or prescribe. A clinician decides.
 

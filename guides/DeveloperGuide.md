@@ -4,6 +4,7 @@
 
 * docs/index.html: single page app (HTML, CSS, JavaScript). Works from file or GitHub Pages. Service worker for offline use.
 * docs/localengine.js: in browser analysis engine (statistics and classical machine learning, no deep learning).
+* docs/extras.js: Insights pages (survival, explainability, calibration, trajectories, volcano, flow, forest) and PNG and CSV export. Browser only.
 * docs/demodata.js: generated demo data and precomputed analysis. Built by tools/exportdemo.py.
 * backend/prism: Flask 3 API, SQLite store, analysis engine. Run from the backend folder (namespace package, no __init__.py by design).
 * backend/tests: pytest.
