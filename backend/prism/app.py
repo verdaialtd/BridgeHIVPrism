@@ -56,6 +56,10 @@ def create_app(data_dir=None):
         return pd.DataFrame(recs) if recs else pd.DataFrame(columns=["participant_id"])
     def seed_users():
         if q("SELECT 1 FROM users LIMIT 1"): return
+        if os.environ.get("PRISM_SEED_DEMO_USERS", "1") != "1":  # production: no demo accounts, one administrator from the environment
+            ae, ap = os.environ.get("PRISM_ADMIN_EMAIL", "").strip().lower(), os.environ.get("PRISM_ADMIN_PASSWORD", "")
+            if ae and len(ap) >= 12: run("INSERT OR IGNORE INTO users(email,name,role,pw_hash,created,status) VALUES(?,?,?,?,?,'active')", ae, os.environ.get("PRISM_ADMIN_NAME", "Administrator"), "admin", generate_password_hash(ap), db.now())
+            return
         for e, n, r in DEMO_USERS: run("INSERT OR IGNORE INTO users(email,name,role,pw_hash,created,status) VALUES(?,?,?,?,?,'active')", e, n, r, generate_password_hash(DEMO_PW), db.now())
     def seed_demo(n=1500):
         df = synth.generate(n); df = df[[c for c in df.columns if not c.startswith("_")]]
