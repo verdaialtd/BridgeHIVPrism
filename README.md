@@ -2,6 +2,7 @@
 
 Patient stratification for effective response to intervention. Developed by Verdaia Consulting Ltd for Dr Cynthia Lungu's BRIDGE-HIV programme. Prototype Development Lead: Dr Cynthia Lungu, c.lungu@verdaiaconsulting.com.
 
+
 **What makes the Prism.** BRIDGE-HIV Prism has three facets: routine care data, the stratification core and experimental data. Together they build a full profile for each person living with HIV. Four parts make it work: the stratification core (groups people into profiles), intervention matching (scores likely response), monitoring and retraining (expected against actual response), and linked layers such as omics.
 
 Prism links routine care data, a stratification core (persistence states) and experimental laboratory data, then estimates the likelihood that each person responds to each candidate intervention, alone or in combination. It works offline first and syncs when a connection returns.
@@ -11,9 +12,8 @@ Status: prototype, technology readiness level 4 for the core components (see gui
 ## Try it in two minutes
 
 1. Open docs/index.html in a browser, or the GitHub Pages site. No server is needed.
-2. Press a demo login button (all demo passwords are shown on the sign in page).
+2. Press a demo login button (all demo passwords are shown on the sign in page). A page then offers two portals: Research & Better Health Care and Mile Zero Point of Care. A switch at the top of every page moves between them, and each opens with an introduction.
 3. Take the automatic tour. Open Data capture, press "Tour: analyse your own data", upload a csv, xlsx or zip, import it, and choose "Your uploaded data" in the workspace list. States, correlations and quality control run in your browser, offline.
-4. Open Data library to add more datasets, then Associations, Analytics, Machine and deep learning and STRING network to analyse them against each other by participant code. See guides/DataLibraryAnalyticsSTRING.md.
 
 ## Run the full engine on a laptop
 
@@ -28,20 +28,26 @@ Then open http://127.0.0.1:8080. This runs the Python engine with deep learning 
 |---|---|
 | docs | The web app (static, installable, offline). Also the GitHub Pages demo. |
 | backend/prism | Flask API, SQLite store, analysis engine, importers, quality control |
-| backend/tests | 23 automated tests |
+| backend/tests | 32 automated tests |
 | tools | Builds the demo data file and the batch templates |
-| guides | User guide, developer guide, deployment guide, self audit, TRL evidence, data dictionary, data library and analytics guide |
+| guides | User guide, developer guide, deployment guide, self audit, TRL evidence, data dictionary |
 
 ## Documents
 
 * guides/DemoTestRun.md for a step by step demo test run from upload to analytics
-* guides/DataLibraryAnalyticsSTRING.md for datasets, associations, analytics, machine and deep learning and STRING networks
+* guides/PortalsUserGuide.md for the two portals and Mile Zero (also downloadable inside the app from the Guide button)
 * guides/UserGuide.md for data collectors, researchers and administrators
 * guides/DeveloperGuide.md for architecture, algorithms and how to extend
 * guides/DeployGuide.md for laptop, clinic network and Zambia hosted server
 * guides/TRLEvidence.md for the validation plan toward technology readiness levels 4 and 5
 * guides/SelfAudit.md for what was checked, what was fixed and what is still open
 * guides/DataDictionary.md for every field
+
+## Mile Zero Point of Care
+
+A short, simple portal for doctors and patients, for HIV only. It shows today's patients, who needs action and why, a visit form, the Prism match from the research portal, and links to SmartCare Pro, DISA LAB, DHIS2, eLMIS, CHIP, My Doctor and My MileZero. Rules are demonstration defaults: viral load 1000 copies/mL or more, CD4 below 200, adherence below 80 percent. It is decision support, not prescribing. The Research portal shows codes only. In Mile Zero a clinician sees a patient's name and contacts only with an access code approved by an administrator (expires, can be revoked, every view logged). Identity sits in its own table, apart from research data.
+
+Server side, the engine adds worklist, visit, outbox, FHIR R4 and DHIS2 endpoints under /api/mz, and machine and deep learning endpoints under /api/mldl, and identity access under /api/mz/access and /api/mz/identity (the Run on server cards in Analytics). Systems connect only when the matching settings exist, for example PRISM_SMARTCARE_URL and PRISM_SMARTCARE_TOKEN, and only after a data sharing agreement.
 
 ## Data and privacy
 
@@ -54,6 +60,11 @@ Then open http://127.0.0.1:8080. This runs the Python engine with deep learning 
 
 All rights reserved, Verdaia Consulting Ltd, until the owners choose an open licence. See LICENSE.
 
+
 ## Offline install
 
 See guides/DeployGuide.md, section Running with no internet at all. Short version: run tools/makewheelhouse.sh once online, copy the folder, then run launch.sh or launch.bat.
+
+## Atlas concepts
+
+How Prism borrows ideas from African multi-omics atlas projects, for HIV. See guides/AtlasConcepts.md.
