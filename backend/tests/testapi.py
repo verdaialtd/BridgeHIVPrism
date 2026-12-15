@@ -66,3 +66,13 @@ def test_cors_local_and_unknown(client):
     assert "Access-Control-Allow-Origin" not in r.headers
     r = client.options("/api/login", headers={"Origin": "http://127.0.0.1:8765"})
     assert r.status_code == 204
+
+
+def test_production_mode_has_no_demo_accounts(tmp_path, monkeypatch):
+    monkeypatch.setenv("PRISM_SEED_DEMO_USERS", "0")
+    monkeypatch.setenv("PRISM_ADMIN_EMAIL", "Lead@Example.org")
+    monkeypatch.setenv("PRISM_ADMIN_PASSWORD", "a-long-private-passphrase")
+    c = create_app(str(tmp_path)).test_client()
+    assert login(c)[0].status_code == 401  # the public demo password must not work
+    r, j = login(c, "lead@example.org", "a-long-private-passphrase")
+    assert r.status_code == 200 and j["user"]["role"] == "admin"
