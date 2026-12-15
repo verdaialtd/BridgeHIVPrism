@@ -1,0 +1,20 @@
+services:
+  prism:
+    build: ..
+    env_file: .env
+    volumes:
+      - prismdata:/data
+    restart: unless-stopped
+    expose: ["8080"]
+  caddy:
+    image: caddy:2
+    ports: ["80:80", "443:443"]
+    env_file: .env
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+    depends_on: [prism]
+    restart: unless-stopped
+volumes:
+  prismdata:
+  caddydata:
