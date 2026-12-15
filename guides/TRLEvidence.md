@@ -18,7 +18,7 @@ TRL 5 for the system has not been reached. It needs a pilot in a relevant enviro
 
 ## Evidence already in the repository
 
-* 21 automated tests (backend/tests): engine validation against a known truth, calibration, graceful degradation with no outcomes, planted error detection, importers, API roles, lockout, approval, refresh rotation and conflict resolution.
+* 32 automated tests (backend/tests): engine validation against a known truth, calibration, graceful degradation with no outcomes, planted error detection, importers, API roles, lockout, approval, refresh rotation and conflict resolution.
 * Browser walkthrough of all 21 pages with no console errors, tour, upload then analyse, geotag, server mode with offline queue.
 * One command launch tested (python run.py), then login and analysis through the API.
 * Self audit with defects found and fixed: guides/SelfAudit.md.

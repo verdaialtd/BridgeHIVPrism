@@ -12,7 +12,8 @@ For data collectors, recruitment officers, laboratory staff, researchers and adm
 
 ## 2. Tour and help
 
-* The tour starts by itself the first time you sign in. Replay it with the Tour button or the T key.
+* After signing in, two cards offer the Research & Better Health Care portal and the Mile Zero Point of Care portal. A switch at the top of every page moves between them. See PortalsUserGuide.md for Mile Zero, identity access and the downloadable guide.
+* The tour starts by itself the first time you open the Research portal. Replay it with the Tour button or the T key.
 * The data tour ("Tour: analyse your own data") walks through upload and analysis.
 * Press ? or open Help for answers, a glossary and translation tools.
 

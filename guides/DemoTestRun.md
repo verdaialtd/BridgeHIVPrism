@@ -10,7 +10,7 @@ A walk through the Prism demo from opening it to the analytics pages. It needs n
 
 ## Steps
 
-1. Open the page and choose a demo sign in (the analyst role shows every page).
+1. Open the page and choose a demo sign in (the analyst role shows every page). Then choose the Research & Better Health Care card.
 2. At the pop up choose Work offline. The page says it will keep everything in this browser.
 3. The first time, the guided tour starts. Press Skip to leave it, or Next to read it. The tour can be restarted from Data capture, button Tour: analyse your own data.
 4. Open Data capture and start the tour for your own data. Step 1: download a template if you want to see the expected columns.

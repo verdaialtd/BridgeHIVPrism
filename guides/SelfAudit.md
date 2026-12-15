@@ -26,7 +26,7 @@ Automated tests (21), a browser walkthrough of all 21 pages, upload and analysis
 
 ## Checks passed
 
-* All 22 tests pass.
+* All 32 tests pass (22 at the time of the first audit).
 * All 21 pages render with no console errors, in the demo and on real files.
 * Real Zambia cohort files: the zip of seven single measurement files gave 66 participants; the long workbook gave 66 participants with 12 test codes placed; both routes agree. Unknown test codes are listed and skipped.
 * Bad files rejected with reasons: no participant column, unnamed measurement, empty template. Template files re import.
