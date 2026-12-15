@@ -49,6 +49,12 @@ A short, simple portal for doctors and patients, for HIV only. It shows today's 
 
 Server side, the engine adds worklist, visit, outbox, FHIR R4 and DHIS2 endpoints under /api/mz, and machine and deep learning endpoints under /api/mldl, and identity access under /api/mz/access and /api/mz/identity (the Run on server cards in Analytics). Systems connect only when the matching settings exist, for example PRISM_SMARTCARE_URL and PRISM_SMARTCARE_TOKEN, and only after a data sharing agreement.
 
+## Insights and Mile Zero tools
+
+Research portal, Insights section: Survival (Kaplan-Meier and log-rank), Explainability, Calibration with a decision curve, Profile trajectories, Volcano (false discovery control), Flow of response and Subgroup forest. Every chart has a PNG and a CSV download. Code: docs/extras.js. The demonstration file holds one visit per person, so Profile trajectories and the history in Mile Zero trends use generated earlier visits and are labelled as such.
+
+Mile Zero adds Tests due, Suppression by facility (counts only), trend lines on each patient page and an administrator access dashboard. Front end test: python tests/frontend/testinsights.py URL (needs Playwright).
+
 ## Data and privacy
 
 * All demo data are generated. Generated records carry data_origin = generated.
