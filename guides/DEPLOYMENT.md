@@ -29,7 +29,7 @@ Status key: [ ] not done, [x] done. Record dates in the change log.
 3. [ ] Secure the server: update the system, switch on the firewall for ports 22, 80 and 443 only, use key based sign in, switch off password sign in, enable automatic security updates, enable full disk encryption where the host offers it.
 4. [ ] Install Docker and Docker Compose.
 5. [ ] Copy the repository to /opt/prism (git clone https://github.com/verdaialtd/BridgeHIVPrism).
-6. [ ] In /opt/prism/deploy copy .env.example to .env. Fill in a long administrator passphrase, a random PRISM_SECRET (openssl rand -hex 32), a random PRISM_PSEUDO_SALT (openssl rand -hex 16, keep it forever) and PRISM_DOMAIN. Set permissions: chmod 600 .env.
+6. [ ] In /opt/prism/deploy copy env.example to .env. Fill in a long administrator passphrase, a random PRISM_SECRET (openssl rand -hex 32), a random PRISM_PSEUDO_SALT (openssl rand -hex 16, keep it forever) and PRISM_DOMAIN. Set permissions: chmod 600 .env.
 7. [ ] Start: docker compose -f compose.online.yaml up -d --build. The proxy obtains the HTTPS certificate on its own.
 8. [ ] Check https://YOUR-DOMAIN/api/health returns ok, then open the address in a browser.
 9. [ ] Sign in with the administrator account. In the portal choose online mode with your address.
