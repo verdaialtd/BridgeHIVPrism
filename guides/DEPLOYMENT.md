@@ -18,7 +18,7 @@ The GitHub Pages site stays a demonstration with generated data. Real work happe
 
 1. A virtual machine on the Walter Sisulu University or University of Johannesburg network. Free, institutional control, preferred for real data. Ask the information technology office for a Linux machine with 2 CPU cores, 4 GB memory, 40 GB disk, a public address and ports 80 and 443 open.
 2. A small virtual machine from a cloud or local host (Azure South Africa North, or a South African hosting company). Low monthly cost. Choose a region in Africa where possible. Check current prices before you commit.
-3. Free hosting plans (Render, Railway, Fly) are suitable for the generated data demonstration only. They sleep, lose disks and sit outside your control. Do not load real data there.
+3. Free hosting plans (Render, Railway, Fly) are suitable for the generated data trial only (see FREE_TEST_ONLINE.md). They sleep, lose disks and sit outside your control. Do not load real data there.
 
 ## 3. Step by step
 
@@ -72,3 +72,4 @@ Status key: [ ] not done, [x] done. Record dates in the change log.
 | Date | Change | By |
 |---|---|---|
 | 2026-12-15 | Production administrator bootstrap added, deployment files created | Developer |
+| 2026-12-15 | Free trial blueprint (render.yaml) and FREE_TEST_ONLINE.md added, generated data only | Developer |
