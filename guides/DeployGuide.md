@@ -67,3 +67,9 @@ The Docker image build and gunicorn were written but could not be built in the a
 ## Letting a GitHub Pages page reach your server
 
 The browser blocks a page on one address from calling a server on another. Set PRISM_CORS_ORIGINS on the server to the page address, for example `PRISM_CORS_ORIGINS=https://verdaialtd.github.io`. Pages on localhost are always allowed. The server must use https if the page does. At sign in the pop up "How do you want to work?" checks the address before it connects, and falls back to offline work if the server cannot be reached.
+
+## Mile Zero, identity and health system links
+
+* Identity (name, phone, address, next of kin) lives in the identity table, apart from research data. Back it up and encrypt the disk. Zambia's Data Protection Act 2021 generally expects personal data to be hosted in Zambia.
+* A clinician needs an access code approved by an administrator. Codes expire (default 30 days, up to 365), can be revoked, and every view is logged (idlog). Review the log regularly.
+* Health systems connect only when set: PRISM_SMARTCARE_URL, PRISM_DISA_URL, PRISM_DHIS2_URL, PRISM_ELMIS_URL, PRISM_CHIP_URL, PRISM_MYDOCTOR_URL, PRISM_MYMILEZERO_URL, each with a matching PRISM_<NAME>_TOKEN, after a data sharing agreement. Use POST /api/mz/outbox/flush to send queued records.

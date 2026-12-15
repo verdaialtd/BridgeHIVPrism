@@ -63,7 +63,7 @@ validate_record fills latitude, longitude and geotag_source from the district ce
 
     cd backend && python -m pytest -q
 
-23 tests: engine validation against a known truth, planted error detection, importers, API (sign in, lockout, approval, refresh rotation, conflicts, roles).
+32 tests (23 core plus 9 for Mile Zero, identity access and server ML): engine validation against a known truth, planted error detection, importers, API (sign in, lockout, approval, refresh rotation, conflicts, roles).
 
 ## Rebuilding generated assets
 

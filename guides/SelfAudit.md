@@ -56,7 +56,7 @@ Automated tests (21), a browser walkthrough of all 21 pages, upload and analysis
 Defects found and fixed:
 
 * The browser model card showed "Algorithms undefined (undefined)" for uploaded data. The browser engine now returns named algorithms.
-* A page on GitHub Pages could not reach a Prism server, because the server sent no cross origin headers. Added PRISM_CORS_ORIGINS and a test (23 tests now pass).
+* A page on GitHub Pages could not reach a Prism server, because the server sent no cross origin headers. Added PRISM_CORS_ORIGINS and a test (23 tests then; 31 now).
 * A real study code prefix was written in an example inside the page text, which also trips the CI check for real data. The example was removed and the git history was rebuilt before the first push.
 * The new batch pop up blocked older browser test scripts. Scripts were updated, behaviour is as designed.
 
