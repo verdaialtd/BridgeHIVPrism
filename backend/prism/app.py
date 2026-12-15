@@ -4,7 +4,7 @@ import numpy as np, pandas as pd, joblib
 from flask import Flask, request, jsonify, send_from_directory, Response, g
 from itsdangerous import URLSafeTimedSerializer, BadSignature, SignatureExpired
 from werkzeug.security import generate_password_hash, check_password_hash
-from . import db, engine, synth, ingest, readiness, catalogue, datadict, geodata
+from . import db, engine, synth, ingest, readiness, catalogue, datadict, geodata, mz, mldl
 from .catalogue import DEFAULT_INTERVENTIONS, screen
 
 ROLES = {  # permission sets
@@ -207,7 +207,7 @@ def create_app(data_dir=None):
             v = request.args.get(col)
             if v and col in df: df = df[df[col] == v]
         if s and "participant_id" in df: df = df[df["participant_id"].astype(str).str.lower().str.contains(s)]
-        cols = [c for c in ("participant_id", "data_origin", "cohort", "country", "district", "age", "sex", "viral_load", "cd4") if c in df]
+        cols = [c for c in ("participant_id", "data_origin", "cohort", "country", "district", "age", "sex", "viral_load", "cd4", "art_adherence", "years_on_art", "art_regimen", "facility") if c in df]
         return jsonify(total=len(df), rows=[clean(r) for r in df.iloc[off:off + lim][cols].to_dict("records")])
     @app.get("/api/participants/<pid>")
     def pget(pid):
@@ -339,6 +339,167 @@ def create_app(data_dir=None):
         if m: res.update(engine.score_record(m, rec, ivs)); res["trained_at"] = b["trained_at"]
         else: res["note"] = "Response models are not available for this workspace yet."
         return jsonify(res)
+
+    # ---------- machine and deep learning on uploaded datasets (server engine for the Analytics pages)
+    def mlbody():
+        b = request.get_json(silent=True) or {}
+        if not isinstance(b.get("rows"), list) or not b["rows"]: raise ValueError("rows are required")
+        if len(b["rows"]) > 5000 or len(b["rows"][0]) > 3000: raise ValueError("Dataset too large for one request (5000 rows, 3000 features)")
+        return b
+    @app.post("/api/mldl/compare")
+    def mldl_compare():
+        e = need("read")
+        if e: return e
+        try:
+            b = mlbody(); r = mldl.compare(b["rows"], b["y"], repeats=int(b.get("repeats", 3)), seed=int(b.get("seed", 0)))
+        except (ValueError, KeyError) as ex: return jsonify(error=str(ex)), 400
+        log("mldl compare", "n=%d" % r["n"]); return jsonify(r)
+    @app.post("/api/mldl/embed")
+    def mldl_embed():
+        e = need("read")
+        if e: return e
+        try: r = mldl.embed(mlbody()["rows"], seed=int((request.get_json(silent=True) or {}).get("seed", 0)))
+        except (ValueError, KeyError) as ex: return jsonify(error=str(ex)), 400
+        return jsonify(r)
+    @app.post("/api/mldl/groups")
+    def mldl_groups():
+        e = need("read")
+        if e: return e
+        try: b = mlbody(); r = mldl.groups(b["rows"], b["names"], b["y"])
+        except (ValueError, KeyError) as ex: return jsonify(error=str(ex)), 400
+        return jsonify(r)
+
+    # ---------- Mile Zero Point of Care
+    @app.get("/api/mz/worklist")
+    def mz_worklist():
+        e = need("read")
+        if e: return e
+        df = participants(ws()); recs = [clean(r) for r in df.to_dict("records")] if len(df) else []
+        return jsonify(mz.worklist(recs, limit=min(int(request.args.get("limit", 100)), 500)))
+    @app.get("/api/mz/visits")
+    def mz_visits():
+        e = need("read")
+        if e: return e
+        pid = request.args.get("pid")
+        return jsonify(q("SELECT * FROM visits WHERE pid=? ORDER BY date DESC, id DESC", pid) if pid else q("SELECT * FROM visits ORDER BY id DESC LIMIT 200"))
+    @app.post("/api/mz/visits")
+    def mz_visit_add():
+        e = need("write")
+        if e: return e
+        b = request.get_json(silent=True) or {}; pid = str(b.get("pid", "")).strip()
+        if not pid or not q("SELECT 1 FROM participants WHERE pid=? AND deleted=0", pid): return jsonify(error="Unknown participant code"), 400
+        def num(k, lo, hi):
+            v = b.get(k)
+            if v in (None, ""): return None
+            v = float(v)
+            if not lo <= v <= hi: raise ValueError("%s is out of range" % k)
+            return v
+        try: vl, cd4, ad = num("viral_load", 0, 1e7), num("cd4", 0, 3000), num("adherence", 0, 100)
+        except ValueError as ex: return jsonify(error=str(ex)), 400
+        vid = run("INSERT INTO visits(pid,date,viral_load,cd4,adherence,note,user,ts) VALUES(?,?,?,?,?,?,?,?)", pid, b.get("date") or db.now()[:10], vl, cd4, ad, str(b.get("note", ""))[:500], g.user["email"], db.now())
+        rec = json.loads(q("SELECT data FROM participants WHERE pid=?", pid)[0]["data"])
+        for k, v in (("viral_load", vl), ("cd4", cd4), ("art_adherence", ad)):
+            if v is not None: rec[k] = v
+        upsert([rec], g.user["email"], "mile zero visit")
+        for sysid in ("smartcare",):
+            run("INSERT INTO outbox(system,kind,payload,user,ts) VALUES(?,?,?,?,?)", sysid, "fhir", json.dumps(mz.fhir_bundle(rec, [{"date": b.get("date"), "viral_load": vl, "cd4": cd4}])), g.user["email"], db.now())
+        log("mz visit", pid); return jsonify(ok=True, id=vid)
+    # Patient identity: separate table, never in the research data. A clinician needs a code approved by an administrator.
+    def code_hash(c): return hashlib.sha256((c or "").strip().upper().encode()).hexdigest()
+    def id_gate(pid, b, action):
+        u = g.user
+        if u["role"] not in ("clinician", "admin"): return None, (jsonify(error="Only clinicians can open patient details"), 403)
+        code, why = str(b.get("code", "")), str(b.get("reason", "")).strip()[:200]
+        gr = q("SELECT * FROM grants WHERE email=? AND status='approved' AND expires>=? AND code_hash=?", u["email"], db.now(), code_hash(code))
+        ok = bool(gr) and len(why) >= 3
+        run("INSERT INTO idlog(email,pid,reason,action,ok,ts) VALUES(?,?,?,?,?,?)", u["email"], pid, why, action, int(ok), db.now())
+        if not gr: return None, (jsonify(error="The access code is not valid, has expired or was revoked"), 403)
+        if len(why) < 3: return None, (jsonify(error="Give a short reason, for example: clinic visit"), 400)
+        return gr[0], None
+    @app.post("/api/mz/access/request")
+    def mz_access_request():
+        e = need("write")
+        if e: return e
+        if g.user["role"] != "clinician": return jsonify(error="Only clinicians can request access"), 403
+        b = request.get_json(silent=True) or {}
+        if q("SELECT 1 FROM grants WHERE email=? AND status='requested'", g.user["email"]): return jsonify(error="A request is already waiting for approval"), 400
+        run("INSERT INTO grants(email,status,reason,requested) VALUES(?,?,?,?)", g.user["email"], "requested", str(b.get("reason", ""))[:200], db.now())
+        log("mz access request", g.user["email"]); return jsonify(ok=True)
+    @app.get("/api/mz/access")
+    def mz_access():
+        e = need("read")
+        if e: return e
+        if request.args.get("mine"): return jsonify(q("SELECT id,status,reason,requested,approved,expires FROM grants WHERE email=? ORDER BY id DESC LIMIT 5", g.user["email"]))
+        e = need("users")
+        if e: return e
+        return jsonify(q("SELECT id,email,status,reason,requested,approved_by,approved,expires FROM grants ORDER BY id DESC LIMIT 200"))
+    @app.post("/api/mz/access/<int:gid>/<act>")
+    def mz_access_act(gid, act):
+        e = need("users")
+        if e: return e
+        gr = q("SELECT * FROM grants WHERE id=?", gid)
+        if not gr or act not in ("approve", "revoke"): return jsonify(error="Unknown request"), 404
+        if act == "revoke":
+            run("UPDATE grants SET status='revoked' WHERE id=?", gid); log("mz access revoke", str(gid)); return jsonify(ok=True)
+        days = max(1, min(int((request.get_json(silent=True) or {}).get("days", 30)), 365))
+        code = secrets.token_hex(4).upper()
+        run("UPDATE grants SET status='approved',code_hash=?,approved_by=?,approved=?,expires=? WHERE id=?", code_hash(code), g.user["email"], db.now(), time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(time.time() + days * 86400)), gid)
+        log("mz access approve", str(gid)); return jsonify(ok=True, code=code, days=days, note="Give this code to the clinician. It is shown once.")
+    @app.get("/api/mz/access/log")
+    def mz_access_log():
+        e = need("users")
+        if e: return e
+        return jsonify(q("SELECT email,pid,reason,action,ok,ts FROM idlog ORDER BY id DESC LIMIT 300"))
+    @app.post("/api/mz/identity/<pid>")
+    def mz_identity(pid):
+        e = need("read")
+        if e: return e
+        b = request.get_json(silent=True) or {}
+        gr, err = id_gate(pid, b, "view")
+        if err: return err
+        rows = q("SELECT pid,name,phone,address,kin_name,kin_phone,updated FROM identity WHERE pid=?", pid)
+        return jsonify(rows[0] if rows else {"pid": pid, "name": None})
+    @app.post("/api/mz/identity/<pid>/save")
+    def mz_identity_save(pid):
+        e = need("write")
+        if e: return e
+        b = request.get_json(silent=True) or {}
+        if not q("SELECT 1 FROM participants WHERE pid=? AND deleted=0", pid): return jsonify(error="Unknown participant code"), 400
+        gr, err = id_gate(pid, b, "save")
+        if err: return err
+        f = {k: str(b.get(k, ""))[:200] for k in ("name", "phone", "address", "kin_name", "kin_phone")}
+        run("INSERT OR REPLACE INTO identity(pid,name,phone,address,kin_name,kin_phone,updated,user) VALUES(?,?,?,?,?,?,?,?)", pid, f["name"], f["phone"], f["address"], f["kin_name"], f["kin_phone"], db.now(), g.user["email"])
+        return jsonify(ok=True)
+    @app.get("/api/mz/systems")
+    def mz_systems():
+        e = need("read")
+        if e: return e
+        out = mz.systems_status(); box = q("SELECT system, status, COUNT(*) n FROM outbox GROUP BY system, status")
+        for s in out: s["queued"] = sum(x["n"] for x in box if x["system"] == s["id"] and x["status"] == "queued"); s["sent"] = sum(x["n"] for x in box if x["system"] == s["id"] and x["status"] == "sent")
+        return jsonify(out)
+    @app.post("/api/mz/outbox/flush")
+    def mz_flush():
+        e = need("sync")
+        if e: return e
+        sent = failed = 0
+        for m in q("SELECT id,system,payload FROM outbox WHERE status='queued' ORDER BY id LIMIT 50"):
+            ok, detail = mz.deliver(m["system"], json.loads(m["payload"]))
+            if detail == "not configured": continue
+            run("UPDATE outbox SET status=?, detail=?, sent=? WHERE id=?", "sent" if ok else "queued", detail, db.now() if ok else None, m["id"]); sent += ok; failed += (not ok)
+        log("mz flush", "sent %d failed %d" % (sent, failed)); return jsonify(sent=sent, failed=failed)
+    @app.get("/api/mz/fhir/<pid>")
+    def mz_fhir(pid):
+        e = need("read")
+        if e: return e
+        r = q("SELECT data FROM participants WHERE pid=? AND deleted=0", pid)
+        if not r: return jsonify(error="Not found"), 404
+        return jsonify(mz.fhir_bundle(json.loads(r[0]["data"]), q("SELECT date,viral_load,cd4 FROM visits WHERE pid=? ORDER BY id", pid)))
+    @app.get("/api/mz/dhis2")
+    def mz_dhis2():
+        e = need("export")
+        if e: return e
+        df = participants(ws()); recs = [clean(r) for r in df.to_dict("records")] if len(df) else []
+        return jsonify(mz.dhis2_valueset(recs, request.args.get("period", time.strftime("%Y%m")), request.args.get("orgUnit", "ORG_UNIT_ID")))
 
     # ---------- screening log and outcomes
     @app.post("/api/screenings")

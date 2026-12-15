@@ -12,6 +12,12 @@ CREATE TABLE IF NOT EXISTS screenings(id INTEGER PRIMARY KEY, pid TEXT NOT NULL,
 CREATE TABLE IF NOT EXISTS outcomes(id INTEGER PRIMARY KEY, screening_id INTEGER NOT NULL, week REAL, response INTEGER, delta REAL, notes TEXT, user TEXT, ts TEXT);
 CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY, ts TEXT, user TEXT, action TEXT, detail TEXT);
 CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT);
+CREATE TABLE IF NOT EXISTS visits(id INTEGER PRIMARY KEY, pid TEXT NOT NULL, date TEXT, viral_load REAL, cd4 REAL, adherence REAL, note TEXT, user TEXT, ts TEXT);
+CREATE TABLE IF NOT EXISTS outbox(id INTEGER PRIMARY KEY, system TEXT NOT NULL, kind TEXT, payload TEXT, status TEXT DEFAULT 'queued', detail TEXT, user TEXT, ts TEXT, sent TEXT);
+CREATE TABLE IF NOT EXISTS identity(pid TEXT PRIMARY KEY, name TEXT, phone TEXT, address TEXT, kin_name TEXT, kin_phone TEXT, updated TEXT, user TEXT);
+CREATE TABLE IF NOT EXISTS grants(id INTEGER PRIMARY KEY, email TEXT NOT NULL, status TEXT DEFAULT 'requested', reason TEXT, code_hash TEXT, requested TEXT, approved_by TEXT, approved TEXT, expires TEXT);
+CREATE TABLE IF NOT EXISTS idlog(id INTEGER PRIMARY KEY, email TEXT, pid TEXT, reason TEXT, action TEXT, ok INTEGER, ts TEXT);
+CREATE INDEX IF NOT EXISTS ix_vis_pid ON visits(pid);
 CREATE INDEX IF NOT EXISTS ix_part_origin ON participants(origin);
 CREATE INDEX IF NOT EXISTS ix_scr_pid ON screenings(pid);
 """
