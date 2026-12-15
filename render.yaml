@@ -1,0 +1,23 @@
+# Free trial online with generated data only. Never load real data on this host.
+services:
+  - type: web
+    name: bridge-hiv-prism-trial
+    runtime: docker
+    plan: free
+    dockerCommand: sh -c "gunicorn -w 1 -b 0.0.0.0:$PORT --timeout 300 wsgi:app"
+    healthCheckPath: /api/health
+    envVars:
+      - key: PRISM_SEED_DEMO_USERS
+        value: "0"
+      - key: PRISM_ADMIN_EMAIL
+        value: trial.admin@example.org
+      - key: PRISM_ADMIN_PASSWORD
+        sync: false
+      - key: PRISM_SECRET
+        generateValue: true
+      - key: PRISM_ALLOW_REGISTRATION
+        value: "0"
+      - key: PRISM_AUTOSEED
+        value: "1"
+      - key: PRISM_DATA
+        value: /tmp/prismdata
