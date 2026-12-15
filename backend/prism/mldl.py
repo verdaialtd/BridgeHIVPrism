@@ -33,7 +33,10 @@ def _select(Xtr, ytr, k):
 
 def _build(name, seed):
     if name == "random forest": return RandomForestClassifier(n_estimators=200, min_samples_leaf=2, random_state=seed, n_jobs=1)
-    if name == "penalised logistic regression": return LogisticRegression(penalty="elasticnet", solver="saga", l1_ratio=0.5, C=0.3, max_iter=3000, random_state=seed)
+    if name == "penalised logistic regression":
+        kw = dict(solver="saga", l1_ratio=0.5, C=0.3, max_iter=3000, random_state=seed)
+        try: return LogisticRegression(penalty="elasticnet", **kw)
+        except TypeError: return LogisticRegression(**kw)  # newer scikit-learn: l1_ratio alone sets elastic net
     if name == "nearest neighbours": return KNeighborsClassifier(n_neighbors=7, weights="distance")
     return MLPClassifier(hidden_layer_sizes=(16,), alpha=1e-2, max_iter=600, early_stopping=False, random_state=seed)
 
