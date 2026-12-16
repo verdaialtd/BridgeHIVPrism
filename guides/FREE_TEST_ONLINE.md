@@ -28,3 +28,14 @@ What the free host does: it builds the repository, starts one worker, creates 15
 ## When the trial passes
 
 Delete the Render service, then follow DEPLOYMENT.md on the university or paid server for real data. Record the trial date in the change log of DEPLOYMENT.md.
+
+## Alternative host: Hugging Face Spaces (free, no card)
+
+Use this if Render is not available. The Space builds the code straight from GitHub.
+
+1. Create a free account at huggingface.co.
+2. New Space: name bridge-hiv-prism-trial, SDK Docker (blank template), hardware CPU basic (free), visibility Private.
+3. In the Space, Files, Add file, Upload files: upload deploy/huggingface/Dockerfile and deploy/huggingface/README.md from this repository (the README.md replaces the default one). Commit.
+4. In Settings, New secret: PRISM_ADMIN_EMAIL (trial.admin@example.org), PRISM_ADMIN_PASSWORD (your private passphrase, at least 12 characters) and PRISM_SECRET (a long random string). Secrets are not visible to others.
+5. The Space builds and starts. Open the App tab or the direct address shown under Embed this Space. Continue from step 5 of the Render steps above (health check, portal online mode, sign in, checks).
+6. Generated data only. The disk resets on restart.
